@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shift Roster</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2433;--mut:#6b7587;--line:#e1e5ee;--pri:#2f5bea;--S1:#bfe3c0;--S2:#9fd0f0;--S3:#f5b83d;--WO:#f4f06a;--WFO:#ee7b50;--PL:#e55;--UL:#a31616;--GH:#7b2fbf;--CO:#cfd3da}
+@media(prefers-color-scheme:dark){:root{--bg:#121722;--card:#1a2130;--ink:#e8ecf5;--mut:#93a0b8;--line:#2a3347}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif}
+header{background:#1f3864;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}main{padding:16px 20px;max-width:1700px;margin:auto}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 11px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button:hover{border-color:var(--pri)}button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+header button{background:#ffffff1f;color:#fff;border-color:#ffffff40}header button.p{background:#fff;color:#1f3864}
+header input{background:#ffffff1f;color:#fff;border-color:#ffffff40}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kpi b{font-size:22px;display:block}.kpi span{color:var(--mut)}
+.kpi.bad b{color:#d33}.kpi.ok b{color:#1a9b4b}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.chip{padding:3px 10px;border-radius:99px;border:1px solid #0003;cursor:pointer;font-size:12px;color:#222;user-select:none}.chip.off{opacity:.35}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 14px}.tabs .on{border-color:var(--pri);color:var(--pri);font-weight:600}
+.wrap{overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0}th,td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 7px;text-align:center;white-space:nowrap;font-size:12px}
+th{background:#1f3864;color:#fff;position:sticky;top:0;z-index:3;font-weight:600}th.we{background:#31508f}th.td{background:#e8590c}
+td.n{text-align:left;position:sticky;background:var(--card);z-index:2}td.n1{left:0;min-width:70px}td.n2{left:70px;min-width:130px;box-shadow:2px 0 3px #0001}
+tr.th td{background:#dfe6f7;color:#1f3864;font-weight:700;text-align:left}@media(prefers-color-scheme:dark){tr.th td{background:#25304a;color:#cfe}}
+tr.ocr td{background:#e9dcf8;color:#3b1d63;font-weight:600}tr.ocr td.n{background:#e9dcf8}
+td.c{cursor:pointer;min-width:44px;color:#222;font-weight:600;transition:transform .08s}td.c:hover{transform:scale(1.12);box-shadow:0 0 0 2px var(--pri);position:relative;z-index:1}
+.S1{background:var(--S1)}.S2{background:var(--S2)}.S3{background:var(--S3)}.WO{background:var(--WO)}.WFO{background:var(--WFO)}.PL{background:var(--PL)}.UL{background:var(--UL);color:#fff!important}.GH{background:var(--GH);color:#fff!important}.CO{background:var(--CO)}
+.dim{opacity:.18}tr.hl td.n{background:#fff6c2;color:#222}.gap{background:#ffd9d9!important;color:#b00!important;font-weight:700}.okc{color:var(--mut)}
+#pop{position:fixed;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 8px 28px #0004;z-index:20;width:236px}
+#pop .g{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}#pop .g span{padding:5px 0;text-align:center;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600;color:#222;border:1px solid #0002}
+#pop .g span:hover{outline:2px solid var(--pri)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px;width:min(440px,92vw)}dialog::backdrop{background:#0006}
+label{display:block;margin:10px 0 3px;color:var(--mut)}dialog input{width:100%}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f3864;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:30}
+.al{border-left:4px solid #e0a800;background:#fff8e1;color:#4a3b00;padding:10px 12px;border-radius:8px;margin-top:10px}.al.bad{border-color:#d33;background:#ffecec;color:#6b0e0e}
+.al button{margin:4px 6px 0 0;font-size:12px}pre{white-space:pre-wrap;margin:0;font-size:12px}
+#ai{position:fixed;top:0;right:-420px;width:400px;max-width:100vw;height:100%;background:var(--card);border-left:1px solid var(--line);box-shadow:-8px 0 28px #0003;z-index:25;display:flex;flex-direction:column;transition:right .25s}#ai.open{right:0}
+#ai h3{margin:0;padding:14px;background:#1f3864;color:#fff;display:flex;justify-content:space-between}#msgs{flex:1;overflow:auto;padding:12px}
+.b{padding:8px 11px;border-radius:12px;margin:6px 0;max-width:92%;white-space:pre-wrap}.b.user{background:var(--pri);color:#fff;margin-left:auto}.b.assistant{background:var(--bg)}
+.pr{border:1px solid var(--pri);border-radius:10px;padding:8px;margin:6px 0}.qs{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px}.qs span{border:1px solid var(--line);border-radius:99px;padding:3px 10px;cursor:pointer;font-size:12px}
+@media print{#ai{display:none}header,.kpis,.bar,.tabs,#alertbox{display:none}.wrap{max-height:none}}
+</style></head><body>
+<header><h1>📅 Shift Roster &amp; On-Call</h1>
+ <button onclick="mv(-1)">‹</button><input type="month" id="ym" value="2026-11" onchange="load()"><button onclick="mv(1)">›</button>
+ <button onclick="ai.classList.toggle('open')">🤖 AI Assistant</button><button class="p" onclick="gd.showModal()">⚙ Generate</button>
+ <button onclick="location='/api/export.xlsx?ym='+ym.value+'&team='+team.value">⬇ Excel</button><button onclick="print()">🖨 PDF</button></header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="card"><div class="bar"><select id="team" onchange="load()"><option value="">All teams</option></select>
+ <input id="q" placeholder="🔍 Search name / ID" oninput="draw()"><span class="sp"></span><span id="leg" class="bar"></span></div></div>
+<div class="card"><div class="bar"><b>Log leave</b><select id="le"></select><input id="ld" type="date">
+ <select id="lc"><option value="UL">Unplanned (UL)</option><option value="PL">Planned (PL)</option><option value="CO">Comp-off (CO)</option></select>
+ <button class="p" onclick="leave()">Apply</button></div><div id="alertbox"></div></div>
+<div class="card" style="padding:0"><div class="tabs bar" style="padding:4px 10px"><button id="t1" class="on" onclick="tab(1)">Roster</button><button id="t2" onclick="tab(2)">Coverage gaps</button><button id="t3" onclick="tab(3)">Audit log</button></div>
+ <div id="v1" class="wrap" style="margin:0 10px 10px"><table id="g"></table></div><div id="v2" style="display:none;padding:12px"></div><div id="v3" style="display:none;padding:12px"><pre id="au"></pre></div></div>
+</main>
+<div id="ai"><h3>🤖 Scheduling Agent <span style="cursor:pointer" onclick="ai.classList.remove('open')">✕</span></h3><div id="msgs"></div>
+ <div class="qs"><span onclick="ask('Review the fairness of this month\'s roster and suggest concrete fixes.')">Fairness review</span><span onclick="ask('Any coverage or on-call risks this month? What should I fix first?')">Risk check</span><span onclick="ask('Who is on-call each week for each team?')">On-call plan</span></div>
+ <div class="bar" style="padding:12px"><input id="ai_in" style="flex:1" placeholder="e.g. Priya is sick on 12 Nov - who should cover?" onkeydown="if(event.key==='Enter')ask()"><button class="p" onclick="ask()">Send</button></div></div><div id="pop"></div><div id="toast"></div>
+<dialog id="gd"><h3 style="margin:0">Generate roster</h3>
+ <label>WFO persons (EmpIDs, comma separated) - auto-assigned WFO on every weekday</label><input id="wfo" placeholder="EMP003,EMP004">
+ <label>Government holidays (YYYY-MM-DD, comma separated)</label><input id="hol">
+ <p style="color:var(--mut)">Every weekday gets at least one person on S1, S2 and S3. Existing leaves are kept. Weekly on-call is rotated per team.</p>
+ <div class="bar"><span class="sp"></span><button onclick="gd.close()">Cancel</button><button class="p" onclick="gen()">Generate</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),J=(u,b)=>fetch(u,b&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const codes=['S1','S2','S3','WO','WFO','PL','UL','GH','CO'],names={S1:'First',S2:'Second',S3:'Third',WO:'Week-off',WFO:'WFO',PL:'Planned leave',UL:'Unplanned',GH:'Govt holiday',CO:'Comp-off'};
+let D=null,hide=new Set(),today=new Date().toISOString().slice(0,10);
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',3000)}
+$('leg').innerHTML=codes.map(c=>`<span class="chip ${c}" title="${names[c]} - click to focus" onclick="fl('${c}',this)">${c}</span>`).join('');
+function fl(c,el){hide.has(c)?hide.delete(c):hide.add(c);el.classList.toggle('off');draw()}
+function tab(n){[1,2,3].forEach(i=>{$('t'+i).classList.toggle('on',i==n);$('v'+i).style.display=i==n?'':'none'})}
+function mv(n){const[y,m]=ym.value.split('-').map(Number),d=new Date(y,m-1+n,1);ym.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');load()}
+async function load(){D=await J(`/api/roster?ym=${ym.value}&team=${team.value}`);
+ if(team.options.length==1)D.teams.forEach(t=>team.add(new Option(t,t)));
+ if(!wfo.value)wfo.value=D.wfo.join(',');
+ if(!le.options.length)(await J(`/api/roster?ym=${ym.value}`)).rows.forEach(e=>le.add(new Option(`${e.id} - ${e.name}`,e.id)));
+ draw();$('au').textContent=(await J('/api/audit')).map(a=>`${a.ts}  ${a.user}: ${a.emp} ${a.d}  ${a.old} -> ${a.new}  ${a.reason||''}`).join('\n')||'No changes yet'}
+function draw(){if(!D)return;const f=q.value.toLowerCase(),r=D.rows.filter(e=>(e.id+e.name).toLowerCase().includes(f));
+ const wk=d=>[0,6].includes(new Date(d+'T00:00').getDay()),gp=new Set(D.gaps.map(x=>x.d));
+ let h='<tr><th class="n n1" style="left:0;z-index:4">ID</th><th class="n n2" style="left:70px;z-index:4">Name</th>'+D.dates.map(d=>{const x=new Date(d+'T00:00');return`<th class="${d==today?'td':wk(d)?'we':''}">${x.getDate()}<br>${'SMTWTFS'[x.getDay()]}</th>`}).join('')+'</tr>',t='';
+ r.forEach(e=>{if(e.team!=t){t=e.team;h+=`<tr class="th"><td colspan="${D.dates.length+2}">${t}</td></tr>`;
+  if(D.oc[t])h+=`<tr class="ocr"><td class="n n1">On-Call</td><td class="n n2">${t}</td>`+D.dates.map(d=>{const o=D.oc[t][d];return o?`<td title="${o.name}${o.backup?' (backup)':''}">${o.name.split(' ')[0]}${o.backup?'*':''}</td>`:'<td></td>'}).join('')+'</tr>'}
+  h+=`<tr onmouseenter="this.classList.add('hl')" onmouseleave="this.classList.remove('hl')"><td class="n n1">${e.id}</td><td class="n n2">${e.name}</td>`+e.cells.map((k,i)=>`<td class="c ${k} ${hide.size&&hide.has(k)?'dim':''}" title="${e.name} - ${D.dates[i]}" onclick="pop(event,'${e.id}','${D.dates[i]}','${k}')">${k}</td>`).join('')+'</tr>'});
+ h+='<tr class="th"><td colspan="'+(D.dates.length+2)+'">Coverage (people on shift, all teams)</td></tr>';
+ ['S1','S2','S3'].forEach(s=>h+=`<tr><td class="n n1">${s}</td><td class="n n2">${names[s]}</td>`+D.dates.map(d=>{const n=(D.cov[d]||{})[s]||0,z=!wk(d)&&gp.has(d)&&n==0;return`<td class="${z?'gap':'okc'}">${wk(d)?'':n}</td>`}).join('')+'</tr>');
+ g.innerHTML=h;
+ const leaves=D.rows.reduce((a,e)=>a+e.cells.filter(k=>['PL','UL','CO'].includes(k)).length,0),bk=Object.values(D.oc).reduce((a,o)=>a+Object.values(o).filter(x=>x.backup).length,0);
+ kpis.innerHTML=`<div class="kpi"><b>${D.rows.length}</b><span>Employees</span></div><div class="kpi ${D.gaps.length?'bad':'ok'}"><b>${D.gaps.length}</b><span>Coverage gaps</span></div><div class="kpi"><b>${leaves}</b><span>Leave days (PL/UL/CO)</span></div><div class="kpi"><b>${bk}</b><span>On-call backup days</span></div><div class="kpi"><b>${Object.keys(D.oc).length}</b><span>On-call teams</span></div>`;
+ $('v2').innerHTML=D.gaps.length?'<table><tr><th>Date</th><th>Scope</th><th>Missing shift</th></tr>'+D.gaps.map(x=>`<tr><td>${x.d}</td><td>${x.team}</td><td class="${x.shift}">${x.shift}</td></tr>`).join('')+'</table>':'✅ Every weekday has at least one person on S1, S2 and S3.'}
+function pop(ev,e,d,k){const p=$('pop');p.innerHTML=`<b>${e}</b> · ${d} <span style="float:right;cursor:pointer" onclick="pop0()">✕</span><div class="g">`+codes.map(c=>`<span class="${c}" title="${names[c]}" onclick="setc('${e}','${d}','${c}')">${c}</span>`).join('')+`</div><input id="rs" placeholder="Reason (audit log)" style="width:100%"><div style="margin-top:6px"><button style="font-size:12px" onclick="setc('${e}','${d}','OC')">Make on-call this day</button></div>`;
+ p.style.display='block';p.style.left=Math.min(ev.clientX,innerWidth-250)+'px';p.style.top=Math.min(ev.clientY+8,innerHeight-190)+'px';ev.stopPropagation()}
+function pop0(){$('pop').style.display='none'}document.addEventListener('click',e=>{if(!$('pop').contains(e.target))pop0()});
+async function setc(e,d,c){const r=await J('/api/override',{emp:e,d,code:c,reason:($('rs')||{}).value||''});pop0();toast(r.detail||`${e} ${d} → ${c}`);load()}
+async function gen(){const w=wfo.value.split(',').map(s=>s.trim()).filter(Boolean);
+ if(!w.length&&!confirm('No WFO persons entered. Continue with none?'))return;
+ const r=await J('/api/generate',{ym:ym.value,wfo:w,holidays:hol.value.split(',').map(s=>s.trim()).filter(Boolean)});gd.close();
+ toast(r.gaps.length?`Generated - ${r.gaps.length} coverage gap(s) need attention`:'Generated - all shifts covered every weekday');await load();if(r.gaps.length)tab(2)}
+async function leave(){if(!ld.value)return toast('Pick a date');const r=await J('/api/leave',{emp:le.value,d:ld.value,code:lc.value});await load();const a=$('alertbox');
+ if(r.detail){a.innerHTML=`<div class="al bad">${r.detail}</div>`;return}
+ a.innerHTML=r.messages.map(m=>`<div class="al ${/NO cover/.test(m)?'bad':''}">${m}</div>`).join('')+r.needs.map(n=>`<div class="al">Cover <b>${n}</b> with: `+(r.suggestions.map(s=>`<button title="${s.note}" onclick="cover('${s.emp}','${ld.value}','${n}')">${s.name} <small>(${s.team} · ${s.type})</small><br><small>${s.note}</small></button>`).join('')||'no safe option')+'</div>').join('')||'';
+ toast('Leave recorded')}
+async function cover(e,d,n){await J('/api/override',{emp:e,d,code:n,reason:'Leave cover'});$('alertbox').innerHTML='';toast(`${e} now covers ${n}`);load()}
+let H=[];
+function bub(r,t){msgs.insertAdjacentHTML('beforeend',`<div class="b ${r}">${t.replace(/</g,'&lt;')}</div>`);msgs.scrollTop=1e9}
+async function ask(t){t=t||ai_in.value.trim();if(!t)return;ai_in.value='';bub('user',t);H.push({role:'user',content:t});bub('assistant','Thinking...');
+ let r;try{r=await J('/api/agent/chat',{messages:H,ym:ym.value})}catch(e){r={reply:'Request failed.',proposals:[]}}
+ msgs.lastChild.remove();bub('assistant',r.reply||r.detail||'No answer');H.push({role:'assistant',content:r.reply||'(no answer)'});
+ (r.proposals||[]).forEach((p,i)=>{const id='pr'+Date.now()+i;msgs.insertAdjacentHTML('beforeend',`<div class="pr" id="${id}"><b>Proposed:</b> ${p.kind==='leave'?'log '+p.code+' leave for':'set '+p.code+' for'} ${p.emp} on ${p.d}<br><small>${p.reason}</small><br><button class="p" style="margin-top:6px">Approve</button> <button>Dismiss</button></div>`);
+  const el=$(id),b=el.querySelectorAll('button');b[1].onclick=()=>el.remove();
+  b[0].onclick=async()=>{const x=await J(p.kind==='leave'?'/api/leave':'/api/override',p.kind==='leave'?{emp:p.emp,d:p.d,code:p.code}:{emp:p.emp,d:p.d,code:p.code,reason:'AI: '+p.reason});el.innerHTML='✅ Applied';toast(x.detail||'Applied');load()}});msgs.scrollTop=1e9}
+ld.value=ym.value+'-01';load();
+</script></body></html>
